@@ -529,6 +529,8 @@ base AS NOT MATERIALIZED (
     COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
     COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
     COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+    peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+    COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
     COALESCE(peer_u.last_seen_at, 0)::bigint AS peer_last_seen_at,
     COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
     COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
@@ -544,6 +546,8 @@ base AS NOT MATERIALIZED (
     COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
     COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
     COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+    from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+    COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
     COALESCE(from_u.last_seen_at, 0)::bigint AS from_user_last_seen_at
   FROM message_boxes m
   LEFT JOIN users peer_u ON m.peer_type = 'user' AND peer_u.id = m.peer_id
@@ -743,6 +747,8 @@ SELECT
   peer_premium_until,
   peer_emoji_status_document_id,
   peer_emoji_status_until,
+  peer_emoji_status_collectible_id,
+  peer_emoji_status_collectible,
   peer_last_seen_at,
   from_user_user_id,
   from_user_access_hash,
@@ -758,6 +764,8 @@ SELECT
   from_user_premium_until,
   from_user_emoji_status_document_id,
   from_user_emoji_status_until,
+  from_user_emoji_status_collectible_id,
+  from_user_emoji_status_collectible,
   from_user_last_seen_at
 FROM paged
 ORDER BY box_id DESC;
@@ -830,6 +838,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(peer_u.last_seen_at, 0)::bigint AS peer_last_seen_at,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
@@ -845,6 +855,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(from_u.last_seen_at, 0)::bigint AS from_user_last_seen_at
 FROM message_boxes m
 LEFT JOIN users peer_u ON m.peer_type = 'user' AND peer_u.id = m.peer_id
@@ -1064,6 +1076,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(peer_u.last_seen_at, 0)::bigint AS peer_last_seen_at,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
@@ -1079,6 +1093,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(from_u.last_seen_at, 0)::bigint AS from_user_last_seen_at
 FROM unnest(@box_ids::int[]) WITH ORDINALITY AS wanted(box_id, ord)
 JOIN message_boxes m

@@ -34,6 +34,31 @@ func (s *DialogStore) enrichDialogTopMessages(ctx context.Context, userID int64,
 	return NewMessageStore(s.db).enrichPrivateMessageReactions(ctx, s.db, userID, messages)
 }
 
+func dialogPeerUser(id, accessHash int64, phone, firstName, lastName, username, countryCode string,
+	verified, support, bot bool, botInfoVersion int32, premiumUntil, emojiStatusDocumentID, emojiStatusUntil int64,
+	emojiStatusCollectibleID *int64, emojiStatusCollectible []byte, lastSeenAt int64, contact, mutual bool) domain.User {
+	return domain.User{
+		ID:                     id,
+		AccessHash:             accessHash,
+		Phone:                  phone,
+		FirstName:              firstName,
+		LastName:               lastName,
+		Username:               username,
+		CountryCode:            countryCode,
+		Verified:               verified,
+		Support:                support,
+		Bot:                    bot,
+		BotInfoVersion:         int(botInfoVersion),
+		PremiumUntil:           int(premiumUntil),
+		EmojiStatusDocumentID:  emojiStatusDocumentID,
+		EmojiStatusUntil:       int(emojiStatusUntil),
+		EmojiStatusCollectible: mustDecodeEmojiStatusCollectible(emojiStatusCollectibleID, emojiStatusCollectible),
+		LastSeenAt:             int(lastSeenAt),
+		Contact:                contact,
+		Mutual:                 mutual,
+	}
+}
+
 func (s *DialogStore) ListByUser(ctx context.Context, userID int64, filter domain.DialogFilter) (domain.DialogList, error) {
 	return s.listByUser(ctx, userID, filter, 500)
 }
@@ -157,25 +182,12 @@ func (s *DialogStore) listByUser(ctx context.Context, userID int64, filter domai
 		if row.PeerUserID != 0 {
 			if _, ok := seenUsers[row.PeerUserID]; !ok {
 				seenUsers[row.PeerUserID] = struct{}{}
-				out.Users = append(out.Users, domain.User{
-					ID:                    row.PeerUserID,
-					AccessHash:            row.PeerAccessHash,
-					Phone:                 row.PeerPhone,
-					FirstName:             row.PeerFirstName,
-					LastName:              row.PeerLastName,
-					Username:              row.PeerUsername,
-					CountryCode:           row.PeerCountryCode,
-					Verified:              row.PeerVerified,
-					Support:               row.PeerSupport,
-					Bot:                   row.PeerIsBot,
-					BotInfoVersion:        int(row.PeerBotInfoVersion),
-					PremiumUntil:          int(row.PeerPremiumUntil),
-					EmojiStatusDocumentID: row.PeerEmojiStatusDocumentID,
-					EmojiStatusUntil:      int(row.PeerEmojiStatusUntil),
-					LastSeenAt:            int(row.PeerLastSeenAt),
-					Contact:               row.PeerContact,
-					Mutual:                row.PeerMutual,
-				})
+				out.Users = append(out.Users, dialogPeerUser(
+					row.PeerUserID, row.PeerAccessHash, row.PeerPhone, row.PeerFirstName, row.PeerLastName,
+					row.PeerUsername, row.PeerCountryCode, row.PeerVerified, row.PeerSupport, row.PeerIsBot,
+					row.PeerBotInfoVersion, row.PeerPremiumUntil, row.PeerEmojiStatusDocumentID, row.PeerEmojiStatusUntil,
+					row.PeerEmojiStatusCollectibleID, row.PeerEmojiStatusCollectible, row.PeerLastSeenAt, row.PeerContact, row.PeerMutual,
+				))
 			}
 		}
 		if row.MessageID != 0 {
@@ -501,25 +513,12 @@ func (s *DialogStore) ListByPeers(ctx context.Context, userID int64, peers []dom
 		if row.PeerUserID != 0 {
 			if _, ok := seenUsers[row.PeerUserID]; !ok {
 				seenUsers[row.PeerUserID] = struct{}{}
-				out.Users = append(out.Users, domain.User{
-					ID:                    row.PeerUserID,
-					AccessHash:            row.PeerAccessHash,
-					Phone:                 row.PeerPhone,
-					FirstName:             row.PeerFirstName,
-					LastName:              row.PeerLastName,
-					Username:              row.PeerUsername,
-					CountryCode:           row.PeerCountryCode,
-					Verified:              row.PeerVerified,
-					Support:               row.PeerSupport,
-					Bot:                   row.PeerIsBot,
-					BotInfoVersion:        int(row.PeerBotInfoVersion),
-					PremiumUntil:          int(row.PeerPremiumUntil),
-					EmojiStatusDocumentID: row.PeerEmojiStatusDocumentID,
-					EmojiStatusUntil:      int(row.PeerEmojiStatusUntil),
-					LastSeenAt:            int(row.PeerLastSeenAt),
-					Contact:               row.PeerContact,
-					Mutual:                row.PeerMutual,
-				})
+				out.Users = append(out.Users, dialogPeerUser(
+					row.PeerUserID, row.PeerAccessHash, row.PeerPhone, row.PeerFirstName, row.PeerLastName,
+					row.PeerUsername, row.PeerCountryCode, row.PeerVerified, row.PeerSupport, row.PeerIsBot,
+					row.PeerBotInfoVersion, row.PeerPremiumUntil, row.PeerEmojiStatusDocumentID, row.PeerEmojiStatusUntil,
+					row.PeerEmojiStatusCollectibleID, row.PeerEmojiStatusCollectible, row.PeerLastSeenAt, row.PeerContact, row.PeerMutual,
+				))
 			}
 		}
 		if row.MessageID != 0 {

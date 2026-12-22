@@ -705,6 +705,8 @@ base AS (
     COALESCE(EXTRACT(EPOCH FROM u.premium_expires_at), 0)::bigint AS peer_premium_until,
     COALESCE(u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
     COALESCE(u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+    u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+    COALESCE(u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
     COALESCE(u.last_seen_at, 0)::bigint AS peer_last_seen_at,
     (c.contact_user_id IS NOT NULL)::boolean AS peer_contact,
     COALESCE(c.mutual, false)::boolean AS peer_mutual,
@@ -791,6 +793,8 @@ SELECT
   peer_premium_until,
   peer_emoji_status_document_id,
   peer_emoji_status_until,
+  peer_emoji_status_collectible_id,
+  peer_emoji_status_collectible,
   peer_last_seen_at,
   peer_contact,
   peer_mutual,
@@ -845,81 +849,83 @@ type ListDialogsByPeersParams struct {
 }
 
 type ListDialogsByPeersRow struct {
-	UserID                      int64
-	PeerType                    string
-	PeerID                      int64
-	FolderID                    int32
-	TopMessageID                int32
-	TopMessageDate              int32
-	ReadInboxMaxID              int32
-	ReadOutboxMaxID             int32
-	UnreadCount                 int32
-	UnreadMentionsCount         int32
-	UnreadReactionsCount        int32
-	TtlPeriod                   int32
-	ThemeEmoticon               string
-	HasScheduled                bool
-	Pinned                      bool
-	PinnedOrder                 int32
-	UnreadMark                  bool
-	HiddenPeerSettingsBar       bool
-	PeerUserID                  int64
-	PeerAccessHash              int64
-	PeerPhone                   string
-	PeerFirstName               string
-	PeerLastName                string
-	PeerUsername                string
-	PeerCountryCode             string
-	PeerVerified                bool
-	PeerSupport                 bool
-	PeerIsBot                   bool
-	PeerBotInfoVersion          int32
-	PeerPremiumUntil            int64
-	PeerEmojiStatusDocumentID   int64
-	PeerEmojiStatusUntil        int64
-	PeerLastSeenAt              int64
-	PeerContact                 bool
-	PeerMutual                  bool
-	MessageID                   int32
-	MessagePrivateMessageID     int64
-	MessageFromUserID           int64
-	MessageDate                 int32
-	MessageOutgoing             bool
-	MessageBody                 string
-	MessageEntitiesJson         string
-	MessageMediaJson            string
-	MessageTtlPeriod            int32
-	MessageExpiresAt            int32
-	MessageEditDate             int32
-	MessageHideEdited           bool
-	MessageSilent               bool
-	MessageNoforwards           bool
-	MessageReplyToMsgID         int32
-	MessageReplyToPeerType      string
-	MessageReplyToPeerID        int64
-	MessageReplyToTopID         int32
-	MessageReplyToStoryID       int32
-	MessageQuoteText            string
-	MessageQuoteEntitiesJson    string
-	MessageQuoteOffset          int32
-	MessageReplyExternalJson    string
-	MessageFwdFromPeerType      string
-	MessageFwdFromPeerID        int64
-	MessageFwdFromName          string
-	MessageFwdDate              int32
-	MessageFwdSavedFromPeerType string
-	MessageFwdSavedFromPeerID   int64
-	MessageFwdSavedFromMsgID    int32
-	MessageSavedPeerType        string
-	MessageSavedPeerID          int64
-	MessageMediaUnread          bool
-	MessageReactionUnread       bool
-	MessageViaBotID             int64
-	MessageGroupedID            int64
-	MessageEffect               int64
-	MessageReplyMarkupJson      string
-	MessageRichMessageJson      string
-	MessagePinned               bool
+	UserID                       int64
+	PeerType                     string
+	PeerID                       int64
+	FolderID                     int32
+	TopMessageID                 int32
+	TopMessageDate               int32
+	ReadInboxMaxID               int32
+	ReadOutboxMaxID              int32
+	UnreadCount                  int32
+	UnreadMentionsCount          int32
+	UnreadReactionsCount         int32
+	TtlPeriod                    int32
+	ThemeEmoticon                string
+	HasScheduled                 bool
+	Pinned                       bool
+	PinnedOrder                  int32
+	UnreadMark                   bool
+	HiddenPeerSettingsBar        bool
+	PeerUserID                   int64
+	PeerAccessHash               int64
+	PeerPhone                    string
+	PeerFirstName                string
+	PeerLastName                 string
+	PeerUsername                 string
+	PeerCountryCode              string
+	PeerVerified                 bool
+	PeerSupport                  bool
+	PeerIsBot                    bool
+	PeerBotInfoVersion           int32
+	PeerPremiumUntil             int64
+	PeerEmojiStatusDocumentID    int64
+	PeerEmojiStatusUntil         int64
+	PeerEmojiStatusCollectibleID *int64
+	PeerEmojiStatusCollectible   []byte
+	PeerLastSeenAt               int64
+	PeerContact                  bool
+	PeerMutual                   bool
+	MessageID                    int32
+	MessagePrivateMessageID      int64
+	MessageFromUserID            int64
+	MessageDate                  int32
+	MessageOutgoing              bool
+	MessageBody                  string
+	MessageEntitiesJson          string
+	MessageMediaJson             string
+	MessageTtlPeriod             int32
+	MessageExpiresAt             int32
+	MessageEditDate              int32
+	MessageHideEdited            bool
+	MessageSilent                bool
+	MessageNoforwards            bool
+	MessageReplyToMsgID          int32
+	MessageReplyToPeerType       string
+	MessageReplyToPeerID         int64
+	MessageReplyToTopID          int32
+	MessageReplyToStoryID        int32
+	MessageQuoteText             string
+	MessageQuoteEntitiesJson     string
+	MessageQuoteOffset           int32
+	MessageReplyExternalJson     string
+	MessageFwdFromPeerType       string
+	MessageFwdFromPeerID         int64
+	MessageFwdFromName           string
+	MessageFwdDate               int32
+	MessageFwdSavedFromPeerType  string
+	MessageFwdSavedFromPeerID    int64
+	MessageFwdSavedFromMsgID     int32
+	MessageSavedPeerType         string
+	MessageSavedPeerID           int64
+	MessageMediaUnread           bool
+	MessageReactionUnread        bool
+	MessageViaBotID              int64
+	MessageGroupedID             int64
+	MessageEffect                int64
+	MessageReplyMarkupJson       string
+	MessageRichMessageJson       string
+	MessagePinned                bool
 }
 
 func (q *Queries) ListDialogsByPeers(ctx context.Context, arg ListDialogsByPeersParams) ([]ListDialogsByPeersRow, error) {
@@ -964,6 +970,8 @@ func (q *Queries) ListDialogsByPeers(ctx context.Context, arg ListDialogsByPeers
 			&i.PeerPremiumUntil,
 			&i.PeerEmojiStatusDocumentID,
 			&i.PeerEmojiStatusUntil,
+			&i.PeerEmojiStatusCollectibleID,
+			&i.PeerEmojiStatusCollectible,
 			&i.PeerLastSeenAt,
 			&i.PeerContact,
 			&i.PeerMutual,
@@ -1053,6 +1061,8 @@ WITH base AS (
     COALESCE(EXTRACT(EPOCH FROM u.premium_expires_at), 0)::bigint AS peer_premium_until,
     COALESCE(u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
     COALESCE(u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+    u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+    COALESCE(u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
     COALESCE(u.last_seen_at, 0)::bigint AS peer_last_seen_at,
     (c.contact_user_id IS NOT NULL)::boolean AS peer_contact,
     COALESCE(c.mutual, false)::boolean AS peer_mutual,
@@ -1153,7 +1163,7 @@ WITH base AS (
     AND (NOT $16::boolean OR NOT d.pinned)
 ),
 paged AS (
-  SELECT user_id, peer_type, peer_id, folder_id, top_message_id, top_message_date, read_inbox_max_id, read_outbox_max_id, unread_count, unread_mentions_count, unread_reactions_count, ttl_period, theme_emoticon, has_scheduled, pinned, pinned_order, unread_mark, hidden_peer_settings_bar, peer_user_id, peer_access_hash, peer_phone, peer_first_name, peer_last_name, peer_username, peer_country_code, peer_verified, peer_support, peer_is_bot, peer_bot_info_version, peer_premium_until, peer_emoji_status_document_id, peer_emoji_status_until, peer_last_seen_at, peer_contact, peer_mutual, message_id, message_private_message_id, message_from_user_id, message_date, message_outgoing, message_body, message_entities_json, message_media_json, message_ttl_period, message_expires_at, message_edit_date, message_hide_edited, message_silent, message_noforwards, message_reply_to_msg_id, message_reply_to_peer_type, message_reply_to_peer_id, message_reply_to_top_id, message_reply_to_story_id, message_quote_text, message_quote_entities_json, message_quote_offset, message_reply_external_json, message_fwd_from_peer_type, message_fwd_from_peer_id, message_fwd_from_name, message_fwd_date, message_fwd_saved_from_peer_type, message_fwd_saved_from_peer_id, message_fwd_saved_from_msg_id, message_saved_peer_type, message_saved_peer_id, message_media_unread, message_reaction_unread, message_via_bot_id, message_grouped_id, message_effect, message_reply_markup_json, message_rich_message_json, message_pinned
+  SELECT user_id, peer_type, peer_id, folder_id, top_message_id, top_message_date, read_inbox_max_id, read_outbox_max_id, unread_count, unread_mentions_count, unread_reactions_count, ttl_period, theme_emoticon, has_scheduled, pinned, pinned_order, unread_mark, hidden_peer_settings_bar, peer_user_id, peer_access_hash, peer_phone, peer_first_name, peer_last_name, peer_username, peer_country_code, peer_verified, peer_support, peer_is_bot, peer_bot_info_version, peer_premium_until, peer_emoji_status_document_id, peer_emoji_status_until, peer_emoji_status_collectible_id, peer_emoji_status_collectible, peer_last_seen_at, peer_contact, peer_mutual, message_id, message_private_message_id, message_from_user_id, message_date, message_outgoing, message_body, message_entities_json, message_media_json, message_ttl_period, message_expires_at, message_edit_date, message_hide_edited, message_silent, message_noforwards, message_reply_to_msg_id, message_reply_to_peer_type, message_reply_to_peer_id, message_reply_to_top_id, message_reply_to_story_id, message_quote_text, message_quote_entities_json, message_quote_offset, message_reply_external_json, message_fwd_from_peer_type, message_fwd_from_peer_id, message_fwd_from_name, message_fwd_date, message_fwd_saved_from_peer_type, message_fwd_saved_from_peer_id, message_fwd_saved_from_msg_id, message_saved_peer_type, message_saved_peer_id, message_media_unread, message_reaction_unread, message_via_bot_id, message_grouped_id, message_effect, message_reply_markup_json, message_rich_message_json, message_pinned
   FROM base
   WHERE (
     ($17::int <= 0 AND $18::int <= 0)
@@ -1222,6 +1232,8 @@ SELECT
   peer_premium_until,
   peer_emoji_status_document_id,
   peer_emoji_status_until,
+  peer_emoji_status_collectible_id,
+  peer_emoji_status_collectible,
   peer_last_seen_at,
   peer_contact,
   peer_mutual,
@@ -1299,81 +1311,83 @@ type ListDialogsByUserParams struct {
 }
 
 type ListDialogsByUserRow struct {
-	UserID                      int64
-	PeerType                    string
-	PeerID                      int64
-	FolderID                    int32
-	TopMessageID                int32
-	TopMessageDate              int32
-	ReadInboxMaxID              int32
-	ReadOutboxMaxID             int32
-	UnreadCount                 int32
-	UnreadMentionsCount         int32
-	UnreadReactionsCount        int32
-	TtlPeriod                   int32
-	ThemeEmoticon               string
-	HasScheduled                bool
-	Pinned                      bool
-	PinnedOrder                 int32
-	UnreadMark                  bool
-	HiddenPeerSettingsBar       bool
-	PeerUserID                  int64
-	PeerAccessHash              int64
-	PeerPhone                   string
-	PeerFirstName               string
-	PeerLastName                string
-	PeerUsername                string
-	PeerCountryCode             string
-	PeerVerified                bool
-	PeerSupport                 bool
-	PeerIsBot                   bool
-	PeerBotInfoVersion          int32
-	PeerPremiumUntil            int64
-	PeerEmojiStatusDocumentID   int64
-	PeerEmojiStatusUntil        int64
-	PeerLastSeenAt              int64
-	PeerContact                 bool
-	PeerMutual                  bool
-	MessageID                   int32
-	MessagePrivateMessageID     int64
-	MessageFromUserID           int64
-	MessageDate                 int32
-	MessageOutgoing             bool
-	MessageBody                 string
-	MessageEntitiesJson         string
-	MessageMediaJson            string
-	MessageTtlPeriod            int32
-	MessageExpiresAt            int32
-	MessageEditDate             int32
-	MessageHideEdited           bool
-	MessageSilent               bool
-	MessageNoforwards           bool
-	MessageReplyToMsgID         int32
-	MessageReplyToPeerType      string
-	MessageReplyToPeerID        int64
-	MessageReplyToTopID         int32
-	MessageReplyToStoryID       int32
-	MessageQuoteText            string
-	MessageQuoteEntitiesJson    string
-	MessageQuoteOffset          int32
-	MessageReplyExternalJson    string
-	MessageFwdFromPeerType      string
-	MessageFwdFromPeerID        int64
-	MessageFwdFromName          string
-	MessageFwdDate              int32
-	MessageFwdSavedFromPeerType string
-	MessageFwdSavedFromPeerID   int64
-	MessageFwdSavedFromMsgID    int32
-	MessageSavedPeerType        string
-	MessageSavedPeerID          int64
-	MessageMediaUnread          bool
-	MessageReactionUnread       bool
-	MessageViaBotID             int64
-	MessageGroupedID            int64
-	MessageEffect               int64
-	MessageReplyMarkupJson      string
-	MessageRichMessageJson      string
-	MessagePinned               bool
+	UserID                       int64
+	PeerType                     string
+	PeerID                       int64
+	FolderID                     int32
+	TopMessageID                 int32
+	TopMessageDate               int32
+	ReadInboxMaxID               int32
+	ReadOutboxMaxID              int32
+	UnreadCount                  int32
+	UnreadMentionsCount          int32
+	UnreadReactionsCount         int32
+	TtlPeriod                    int32
+	ThemeEmoticon                string
+	HasScheduled                 bool
+	Pinned                       bool
+	PinnedOrder                  int32
+	UnreadMark                   bool
+	HiddenPeerSettingsBar        bool
+	PeerUserID                   int64
+	PeerAccessHash               int64
+	PeerPhone                    string
+	PeerFirstName                string
+	PeerLastName                 string
+	PeerUsername                 string
+	PeerCountryCode              string
+	PeerVerified                 bool
+	PeerSupport                  bool
+	PeerIsBot                    bool
+	PeerBotInfoVersion           int32
+	PeerPremiumUntil             int64
+	PeerEmojiStatusDocumentID    int64
+	PeerEmojiStatusUntil         int64
+	PeerEmojiStatusCollectibleID *int64
+	PeerEmojiStatusCollectible   []byte
+	PeerLastSeenAt               int64
+	PeerContact                  bool
+	PeerMutual                   bool
+	MessageID                    int32
+	MessagePrivateMessageID      int64
+	MessageFromUserID            int64
+	MessageDate                  int32
+	MessageOutgoing              bool
+	MessageBody                  string
+	MessageEntitiesJson          string
+	MessageMediaJson             string
+	MessageTtlPeriod             int32
+	MessageExpiresAt             int32
+	MessageEditDate              int32
+	MessageHideEdited            bool
+	MessageSilent                bool
+	MessageNoforwards            bool
+	MessageReplyToMsgID          int32
+	MessageReplyToPeerType       string
+	MessageReplyToPeerID         int64
+	MessageReplyToTopID          int32
+	MessageReplyToStoryID        int32
+	MessageQuoteText             string
+	MessageQuoteEntitiesJson     string
+	MessageQuoteOffset           int32
+	MessageReplyExternalJson     string
+	MessageFwdFromPeerType       string
+	MessageFwdFromPeerID         int64
+	MessageFwdFromName           string
+	MessageFwdDate               int32
+	MessageFwdSavedFromPeerType  string
+	MessageFwdSavedFromPeerID    int64
+	MessageFwdSavedFromMsgID     int32
+	MessageSavedPeerType         string
+	MessageSavedPeerID           int64
+	MessageMediaUnread           bool
+	MessageReactionUnread        bool
+	MessageViaBotID              int64
+	MessageGroupedID             int64
+	MessageEffect                int64
+	MessageReplyMarkupJson       string
+	MessageRichMessageJson       string
+	MessagePinned                bool
 }
 
 func (q *Queries) ListDialogsByUser(ctx context.Context, arg ListDialogsByUserParams) ([]ListDialogsByUserRow, error) {
@@ -1439,6 +1453,8 @@ func (q *Queries) ListDialogsByUser(ctx context.Context, arg ListDialogsByUserPa
 			&i.PeerPremiumUntil,
 			&i.PeerEmojiStatusDocumentID,
 			&i.PeerEmojiStatusUntil,
+			&i.PeerEmojiStatusCollectibleID,
+			&i.PeerEmojiStatusCollectible,
 			&i.PeerLastSeenAt,
 			&i.PeerContact,
 			&i.PeerMutual,

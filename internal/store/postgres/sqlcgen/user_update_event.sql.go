@@ -208,6 +208,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
   COALESCE(from_u.phone, '')::text AS from_user_phone,
@@ -222,6 +224,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(fwd_u.id, 0)::bigint AS fwd_user_id,
   COALESCE(fwd_u.access_hash, 0)::bigint AS fwd_user_access_hash,
   COALESCE(fwd_u.phone, '')::text AS fwd_user_phone,
@@ -236,6 +240,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM fwd_u.premium_expires_at), 0)::bigint AS fwd_user_premium_until,
   COALESCE(fwd_u.emoji_status_document_id, 0)::bigint AS fwd_user_emoji_status_document_id,
   COALESCE(fwd_u.emoji_status_until, 0)::bigint AS fwd_user_emoji_status_until,
+  fwd_u.emoji_status_collectible_id AS fwd_user_emoji_status_collectible_id,
+  COALESCE(fwd_u.emoji_status_collectible, '{}'::jsonb) AS fwd_user_emoji_status_collectible,
   COALESCE(reply_u.id, 0)::bigint AS reply_user_id,
   COALESCE(reply_u.access_hash, 0)::bigint AS reply_user_access_hash,
   COALESCE(reply_u.phone, '')::text AS reply_user_phone,
@@ -249,7 +255,9 @@ SELECT
   COALESCE(reply_u.bot_info_version, 0)::int AS reply_user_bot_info_version,
   COALESCE(EXTRACT(EPOCH FROM reply_u.premium_expires_at), 0)::bigint AS reply_user_premium_until,
   COALESCE(reply_u.emoji_status_document_id, 0)::bigint AS reply_user_emoji_status_document_id,
-  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until
+  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until,
+  reply_u.emoji_status_collectible_id AS reply_user_emoji_status_collectible_id,
+  COALESCE(reply_u.emoji_status_collectible, '{}'::jsonb) AS reply_user_emoji_status_collectible
 FROM unnest($1::bigint[]) WITH ORDINALITY AS u(user_id, ord)
 JOIN unnest($2::int[]) WITH ORDINALITY AS p(pts, ord) USING (ord)
 JOIN user_update_events e ON e.user_id = u.user_id AND e.pts = p.pts
@@ -266,130 +274,138 @@ type BatchListDispatchEventsParams struct {
 }
 
 type BatchListDispatchEventsRow struct {
-	UserID                         int64
-	Pts                            int32
-	PtsCount                       int32
-	Date                           int32
-	EventType                      string
-	EventBool                      bool
-	EventPhone                     string
-	EventPeersJson                 string
-	PeerSettingsJson               string
-	MessageIdsJson                 string
-	DialogFilterJson               string
-	FilterOrderJson                string
-	FolderPeersJson                string
-	StoryPayloadJson               string
-	ReactionPayloadJson            string
-	EmojiStatusPayloadJson         string
-	EventPeerType                  string
-	EventPeerID                    int64
-	FilterID                       int32
-	MaxID                          int32
-	StillUnreadCount               int32
-	ChannelPts                     int32
-	TagsEnabled                    bool
-	FolderID                       int32
-	MessageID                      int32
-	PrivateMessageID               int64
-	OwnerUserID                    int64
-	PeerType                       string
-	PeerID                         int64
-	FromUserID                     int64
-	MessageDate                    int32
-	TtlPeriod                      int32
-	ExpiresAt                      int32
-	EditDate                       int32
-	HideEdited                     bool
-	Outgoing                       bool
-	Body                           string
-	MessageEntitiesJson            string
-	Silent                         bool
-	Noforwards                     bool
-	ReplyToMsgID                   int32
-	ReplyToPeerType                string
-	ReplyToPeerID                  int64
-	ReplyToTopID                   int32
-	ReplyToStoryID                 int32
-	QuoteText                      string
-	QuoteEntitiesJson              string
-	QuoteOffset                    int32
-	ReplyExternalJson              string
-	FwdFromPeerType                string
-	FwdFromPeerID                  int64
-	FwdFromName                    string
-	FwdDate                        int32
-	FwdSavedFromPeerType           string
-	FwdSavedFromPeerID             int64
-	FwdSavedFromMsgID              int32
-	SavedPeerType                  string
-	SavedPeerID                    int64
-	MediaJson                      string
-	MediaUnread                    bool
-	ReactionUnread                 bool
-	Pinned                         bool
-	ViaBotID                       int64
-	GroupedID                      int64
-	Effect                         int64
-	ReplyMarkupJson                string
-	RichMessageJson                string
-	MessageDeleted                 bool
-	PeerUserID                     int64
-	PeerAccessHash                 int64
-	PeerPhone                      string
-	PeerFirstName                  string
-	PeerLastName                   string
-	PeerUsername                   string
-	PeerCountryCode                string
-	PeerVerified                   bool
-	PeerSupport                    bool
-	PeerIsBot                      bool
-	PeerBotInfoVersion             int32
-	PeerPremiumUntil               int64
-	PeerEmojiStatusDocumentID      int64
-	PeerEmojiStatusUntil           int64
-	FromUserUserID                 int64
-	FromUserAccessHash             int64
-	FromUserPhone                  string
-	FromUserFirstName              string
-	FromUserLastName               string
-	FromUserUsername               string
-	FromUserCountryCode            string
-	FromUserVerified               bool
-	FromUserSupport                bool
-	FromUserIsBot                  bool
-	FromUserBotInfoVersion         int32
-	FromUserPremiumUntil           int64
-	FromUserEmojiStatusDocumentID  int64
-	FromUserEmojiStatusUntil       int64
-	FwdUserID                      int64
-	FwdUserAccessHash              int64
-	FwdUserPhone                   string
-	FwdUserFirstName               string
-	FwdUserLastName                string
-	FwdUserUsername                string
-	FwdUserCountryCode             string
-	FwdUserVerified                bool
-	FwdUserSupport                 bool
-	FwdUserIsBot                   bool
-	FwdUserBotInfoVersion          int32
-	FwdUserPremiumUntil            int64
-	FwdUserEmojiStatusDocumentID   int64
-	FwdUserEmojiStatusUntil        int64
-	ReplyUserID                    int64
-	ReplyUserAccessHash            int64
-	ReplyUserPhone                 string
-	ReplyUserFirstName             string
-	ReplyUserLastName              string
-	ReplyUserUsername              string
-	ReplyUserCountryCode           string
-	ReplyUserVerified              bool
-	ReplyUserSupport               bool
-	ReplyUserIsBot                 bool
-	ReplyUserBotInfoVersion        int32
-	ReplyUserPremiumUntil          int64
-	ReplyUserEmojiStatusDocumentID int64
-	ReplyUserEmojiStatusUntil      int64
+	UserID                            int64
+	Pts                               int32
+	PtsCount                          int32
+	Date                              int32
+	EventType                         string
+	EventBool                         bool
+	EventPhone                        string
+	EventPeersJson                    string
+	PeerSettingsJson                  string
+	MessageIdsJson                    string
+	DialogFilterJson                  string
+	FilterOrderJson                   string
+	FolderPeersJson                   string
+	StoryPayloadJson                  string
+	ReactionPayloadJson               string
+	EmojiStatusPayloadJson            string
+	EventPeerType                     string
+	EventPeerID                       int64
+	FilterID                          int32
+	MaxID                             int32
+	StillUnreadCount                  int32
+	ChannelPts                        int32
+	TagsEnabled                       bool
+	FolderID                          int32
+	MessageID                         int32
+	PrivateMessageID                  int64
+	OwnerUserID                       int64
+	PeerType                          string
+	PeerID                            int64
+	FromUserID                        int64
+	MessageDate                       int32
+	TtlPeriod                         int32
+	ExpiresAt                         int32
+	EditDate                          int32
+	HideEdited                        bool
+	Outgoing                          bool
+	Body                              string
+	MessageEntitiesJson               string
+	Silent                            bool
+	Noforwards                        bool
+	ReplyToMsgID                      int32
+	ReplyToPeerType                   string
+	ReplyToPeerID                     int64
+	ReplyToTopID                      int32
+	ReplyToStoryID                    int32
+	QuoteText                         string
+	QuoteEntitiesJson                 string
+	QuoteOffset                       int32
+	ReplyExternalJson                 string
+	FwdFromPeerType                   string
+	FwdFromPeerID                     int64
+	FwdFromName                       string
+	FwdDate                           int32
+	FwdSavedFromPeerType              string
+	FwdSavedFromPeerID                int64
+	FwdSavedFromMsgID                 int32
+	SavedPeerType                     string
+	SavedPeerID                       int64
+	MediaJson                         string
+	MediaUnread                       bool
+	ReactionUnread                    bool
+	Pinned                            bool
+	ViaBotID                          int64
+	GroupedID                         int64
+	Effect                            int64
+	ReplyMarkupJson                   string
+	RichMessageJson                   string
+	MessageDeleted                    bool
+	PeerUserID                        int64
+	PeerAccessHash                    int64
+	PeerPhone                         string
+	PeerFirstName                     string
+	PeerLastName                      string
+	PeerUsername                      string
+	PeerCountryCode                   string
+	PeerVerified                      bool
+	PeerSupport                       bool
+	PeerIsBot                         bool
+	PeerBotInfoVersion                int32
+	PeerPremiumUntil                  int64
+	PeerEmojiStatusDocumentID         int64
+	PeerEmojiStatusUntil              int64
+	PeerEmojiStatusCollectibleID      *int64
+	PeerEmojiStatusCollectible        []byte
+	FromUserUserID                    int64
+	FromUserAccessHash                int64
+	FromUserPhone                     string
+	FromUserFirstName                 string
+	FromUserLastName                  string
+	FromUserUsername                  string
+	FromUserCountryCode               string
+	FromUserVerified                  bool
+	FromUserSupport                   bool
+	FromUserIsBot                     bool
+	FromUserBotInfoVersion            int32
+	FromUserPremiumUntil              int64
+	FromUserEmojiStatusDocumentID     int64
+	FromUserEmojiStatusUntil          int64
+	FromUserEmojiStatusCollectibleID  *int64
+	FromUserEmojiStatusCollectible    []byte
+	FwdUserID                         int64
+	FwdUserAccessHash                 int64
+	FwdUserPhone                      string
+	FwdUserFirstName                  string
+	FwdUserLastName                   string
+	FwdUserUsername                   string
+	FwdUserCountryCode                string
+	FwdUserVerified                   bool
+	FwdUserSupport                    bool
+	FwdUserIsBot                      bool
+	FwdUserBotInfoVersion             int32
+	FwdUserPremiumUntil               int64
+	FwdUserEmojiStatusDocumentID      int64
+	FwdUserEmojiStatusUntil           int64
+	FwdUserEmojiStatusCollectibleID   *int64
+	FwdUserEmojiStatusCollectible     []byte
+	ReplyUserID                       int64
+	ReplyUserAccessHash               int64
+	ReplyUserPhone                    string
+	ReplyUserFirstName                string
+	ReplyUserLastName                 string
+	ReplyUserUsername                 string
+	ReplyUserCountryCode              string
+	ReplyUserVerified                 bool
+	ReplyUserSupport                  bool
+	ReplyUserIsBot                    bool
+	ReplyUserBotInfoVersion           int32
+	ReplyUserPremiumUntil             int64
+	ReplyUserEmojiStatusDocumentID    int64
+	ReplyUserEmojiStatusUntil         int64
+	ReplyUserEmojiStatusCollectibleID *int64
+	ReplyUserEmojiStatusCollectible   []byte
 }
 
 // Fetch account events in exact bulk by (user_id, pts) so the outbox worker can load
@@ -488,6 +504,8 @@ func (q *Queries) BatchListDispatchEvents(ctx context.Context, arg BatchListDisp
 			&i.PeerPremiumUntil,
 			&i.PeerEmojiStatusDocumentID,
 			&i.PeerEmojiStatusUntil,
+			&i.PeerEmojiStatusCollectibleID,
+			&i.PeerEmojiStatusCollectible,
 			&i.FromUserUserID,
 			&i.FromUserAccessHash,
 			&i.FromUserPhone,
@@ -502,6 +520,8 @@ func (q *Queries) BatchListDispatchEvents(ctx context.Context, arg BatchListDisp
 			&i.FromUserPremiumUntil,
 			&i.FromUserEmojiStatusDocumentID,
 			&i.FromUserEmojiStatusUntil,
+			&i.FromUserEmojiStatusCollectibleID,
+			&i.FromUserEmojiStatusCollectible,
 			&i.FwdUserID,
 			&i.FwdUserAccessHash,
 			&i.FwdUserPhone,
@@ -516,6 +536,8 @@ func (q *Queries) BatchListDispatchEvents(ctx context.Context, arg BatchListDisp
 			&i.FwdUserPremiumUntil,
 			&i.FwdUserEmojiStatusDocumentID,
 			&i.FwdUserEmojiStatusUntil,
+			&i.FwdUserEmojiStatusCollectibleID,
+			&i.FwdUserEmojiStatusCollectible,
 			&i.ReplyUserID,
 			&i.ReplyUserAccessHash,
 			&i.ReplyUserPhone,
@@ -530,6 +552,8 @@ func (q *Queries) BatchListDispatchEvents(ctx context.Context, arg BatchListDisp
 			&i.ReplyUserPremiumUntil,
 			&i.ReplyUserEmojiStatusDocumentID,
 			&i.ReplyUserEmojiStatusUntil,
+			&i.ReplyUserEmojiStatusCollectibleID,
+			&i.ReplyUserEmojiStatusCollectible,
 		); err != nil {
 			return nil, err
 		}
@@ -875,6 +899,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
   COALESCE(from_u.phone, '')::text AS from_user_phone,
@@ -889,6 +915,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(fwd_u.id, 0)::bigint AS fwd_user_id,
   COALESCE(fwd_u.access_hash, 0)::bigint AS fwd_user_access_hash,
   COALESCE(fwd_u.phone, '')::text AS fwd_user_phone,
@@ -903,6 +931,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM fwd_u.premium_expires_at), 0)::bigint AS fwd_user_premium_until,
   COALESCE(fwd_u.emoji_status_document_id, 0)::bigint AS fwd_user_emoji_status_document_id,
   COALESCE(fwd_u.emoji_status_until, 0)::bigint AS fwd_user_emoji_status_until,
+  fwd_u.emoji_status_collectible_id AS fwd_user_emoji_status_collectible_id,
+  COALESCE(fwd_u.emoji_status_collectible, '{}'::jsonb) AS fwd_user_emoji_status_collectible,
   COALESCE(reply_u.id, 0)::bigint AS reply_user_id,
   COALESCE(reply_u.access_hash, 0)::bigint AS reply_user_access_hash,
   COALESCE(reply_u.phone, '')::text AS reply_user_phone,
@@ -916,7 +946,9 @@ SELECT
   COALESCE(reply_u.bot_info_version, 0)::int AS reply_user_bot_info_version,
   COALESCE(EXTRACT(EPOCH FROM reply_u.premium_expires_at), 0)::bigint AS reply_user_premium_until,
   COALESCE(reply_u.emoji_status_document_id, 0)::bigint AS reply_user_emoji_status_document_id,
-  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until
+  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until,
+  reply_u.emoji_status_collectible_id AS reply_user_emoji_status_collectible_id,
+  COALESCE(reply_u.emoji_status_collectible, '{}'::jsonb) AS reply_user_emoji_status_collectible
 FROM user_update_events e
 LEFT JOIN message_boxes m ON m.owner_user_id = e.user_id AND m.box_id = e.message_box_id
 LEFT JOIN users peer_u ON m.peer_type = 'user' AND peer_u.id = m.peer_id
@@ -936,130 +968,138 @@ type ListUserUpdateEventsAfterParams struct {
 }
 
 type ListUserUpdateEventsAfterRow struct {
-	UserID                         int64
-	Pts                            int32
-	PtsCount                       int32
-	Date                           int32
-	EventType                      string
-	EventBool                      bool
-	EventPhone                     string
-	EventPeersJson                 string
-	PeerSettingsJson               string
-	MessageIdsJson                 string
-	DialogFilterJson               string
-	FilterOrderJson                string
-	FolderPeersJson                string
-	StoryPayloadJson               string
-	ReactionPayloadJson            string
-	EmojiStatusPayloadJson         string
-	EventPeerType                  string
-	EventPeerID                    int64
-	FilterID                       int32
-	MaxID                          int32
-	StillUnreadCount               int32
-	ChannelPts                     int32
-	TagsEnabled                    bool
-	FolderID                       int32
-	MessageID                      int32
-	PrivateMessageID               int64
-	OwnerUserID                    int64
-	PeerType                       string
-	PeerID                         int64
-	FromUserID                     int64
-	MessageDate                    int32
-	TtlPeriod                      int32
-	ExpiresAt                      int32
-	EditDate                       int32
-	HideEdited                     bool
-	Outgoing                       bool
-	Body                           string
-	MessageEntitiesJson            string
-	Silent                         bool
-	Noforwards                     bool
-	ReplyToMsgID                   int32
-	ReplyToPeerType                string
-	ReplyToPeerID                  int64
-	ReplyToTopID                   int32
-	ReplyToStoryID                 int32
-	QuoteText                      string
-	QuoteEntitiesJson              string
-	QuoteOffset                    int32
-	ReplyExternalJson              string
-	FwdFromPeerType                string
-	FwdFromPeerID                  int64
-	FwdFromName                    string
-	FwdDate                        int32
-	FwdSavedFromPeerType           string
-	FwdSavedFromPeerID             int64
-	FwdSavedFromMsgID              int32
-	SavedPeerType                  string
-	SavedPeerID                    int64
-	MediaJson                      string
-	MediaUnread                    bool
-	ReactionUnread                 bool
-	Pinned                         bool
-	ViaBotID                       int64
-	GroupedID                      int64
-	Effect                         int64
-	ReplyMarkupJson                string
-	RichMessageJson                string
-	MessageDeleted                 bool
-	PeerUserID                     int64
-	PeerAccessHash                 int64
-	PeerPhone                      string
-	PeerFirstName                  string
-	PeerLastName                   string
-	PeerUsername                   string
-	PeerCountryCode                string
-	PeerVerified                   bool
-	PeerSupport                    bool
-	PeerIsBot                      bool
-	PeerBotInfoVersion             int32
-	PeerPremiumUntil               int64
-	PeerEmojiStatusDocumentID      int64
-	PeerEmojiStatusUntil           int64
-	FromUserUserID                 int64
-	FromUserAccessHash             int64
-	FromUserPhone                  string
-	FromUserFirstName              string
-	FromUserLastName               string
-	FromUserUsername               string
-	FromUserCountryCode            string
-	FromUserVerified               bool
-	FromUserSupport                bool
-	FromUserIsBot                  bool
-	FromUserBotInfoVersion         int32
-	FromUserPremiumUntil           int64
-	FromUserEmojiStatusDocumentID  int64
-	FromUserEmojiStatusUntil       int64
-	FwdUserID                      int64
-	FwdUserAccessHash              int64
-	FwdUserPhone                   string
-	FwdUserFirstName               string
-	FwdUserLastName                string
-	FwdUserUsername                string
-	FwdUserCountryCode             string
-	FwdUserVerified                bool
-	FwdUserSupport                 bool
-	FwdUserIsBot                   bool
-	FwdUserBotInfoVersion          int32
-	FwdUserPremiumUntil            int64
-	FwdUserEmojiStatusDocumentID   int64
-	FwdUserEmojiStatusUntil        int64
-	ReplyUserID                    int64
-	ReplyUserAccessHash            int64
-	ReplyUserPhone                 string
-	ReplyUserFirstName             string
-	ReplyUserLastName              string
-	ReplyUserUsername              string
-	ReplyUserCountryCode           string
-	ReplyUserVerified              bool
-	ReplyUserSupport               bool
-	ReplyUserIsBot                 bool
-	ReplyUserBotInfoVersion        int32
-	ReplyUserPremiumUntil          int64
-	ReplyUserEmojiStatusDocumentID int64
-	ReplyUserEmojiStatusUntil      int64
+	UserID                            int64
+	Pts                               int32
+	PtsCount                          int32
+	Date                              int32
+	EventType                         string
+	EventBool                         bool
+	EventPhone                        string
+	EventPeersJson                    string
+	PeerSettingsJson                  string
+	MessageIdsJson                    string
+	DialogFilterJson                  string
+	FilterOrderJson                   string
+	FolderPeersJson                   string
+	StoryPayloadJson                  string
+	ReactionPayloadJson               string
+	EmojiStatusPayloadJson            string
+	EventPeerType                     string
+	EventPeerID                       int64
+	FilterID                          int32
+	MaxID                             int32
+	StillUnreadCount                  int32
+	ChannelPts                        int32
+	TagsEnabled                       bool
+	FolderID                          int32
+	MessageID                         int32
+	PrivateMessageID                  int64
+	OwnerUserID                       int64
+	PeerType                          string
+	PeerID                            int64
+	FromUserID                        int64
+	MessageDate                       int32
+	TtlPeriod                         int32
+	ExpiresAt                         int32
+	EditDate                          int32
+	HideEdited                        bool
+	Outgoing                          bool
+	Body                              string
+	MessageEntitiesJson               string
+	Silent                            bool
+	Noforwards                        bool
+	ReplyToMsgID                      int32
+	ReplyToPeerType                   string
+	ReplyToPeerID                     int64
+	ReplyToTopID                      int32
+	ReplyToStoryID                    int32
+	QuoteText                         string
+	QuoteEntitiesJson                 string
+	QuoteOffset                       int32
+	ReplyExternalJson                 string
+	FwdFromPeerType                   string
+	FwdFromPeerID                     int64
+	FwdFromName                       string
+	FwdDate                           int32
+	FwdSavedFromPeerType              string
+	FwdSavedFromPeerID                int64
+	FwdSavedFromMsgID                 int32
+	SavedPeerType                     string
+	SavedPeerID                       int64
+	MediaJson                         string
+	MediaUnread                       bool
+	ReactionUnread                    bool
+	Pinned                            bool
+	ViaBotID                          int64
+	GroupedID                         int64
+	Effect                            int64
+	ReplyMarkupJson                   string
+	RichMessageJson                   string
+	MessageDeleted                    bool
+	PeerUserID                        int64
+	PeerAccessHash                    int64
+	PeerPhone                         string
+	PeerFirstName                     string
+	PeerLastName                      string
+	PeerUsername                      string
+	PeerCountryCode                   string
+	PeerVerified                      bool
+	PeerSupport                       bool
+	PeerIsBot                         bool
+	PeerBotInfoVersion                int32
+	PeerPremiumUntil                  int64
+	PeerEmojiStatusDocumentID         int64
+	PeerEmojiStatusUntil              int64
+	PeerEmojiStatusCollectibleID      *int64
+	PeerEmojiStatusCollectible        []byte
+	FromUserUserID                    int64
+	FromUserAccessHash                int64
+	FromUserPhone                     string
+	FromUserFirstName                 string
+	FromUserLastName                  string
+	FromUserUsername                  string
+	FromUserCountryCode               string
+	FromUserVerified                  bool
+	FromUserSupport                   bool
+	FromUserIsBot                     bool
+	FromUserBotInfoVersion            int32
+	FromUserPremiumUntil              int64
+	FromUserEmojiStatusDocumentID     int64
+	FromUserEmojiStatusUntil          int64
+	FromUserEmojiStatusCollectibleID  *int64
+	FromUserEmojiStatusCollectible    []byte
+	FwdUserID                         int64
+	FwdUserAccessHash                 int64
+	FwdUserPhone                      string
+	FwdUserFirstName                  string
+	FwdUserLastName                   string
+	FwdUserUsername                   string
+	FwdUserCountryCode                string
+	FwdUserVerified                   bool
+	FwdUserSupport                    bool
+	FwdUserIsBot                      bool
+	FwdUserBotInfoVersion             int32
+	FwdUserPremiumUntil               int64
+	FwdUserEmojiStatusDocumentID      int64
+	FwdUserEmojiStatusUntil           int64
+	FwdUserEmojiStatusCollectibleID   *int64
+	FwdUserEmojiStatusCollectible     []byte
+	ReplyUserID                       int64
+	ReplyUserAccessHash               int64
+	ReplyUserPhone                    string
+	ReplyUserFirstName                string
+	ReplyUserLastName                 string
+	ReplyUserUsername                 string
+	ReplyUserCountryCode              string
+	ReplyUserVerified                 bool
+	ReplyUserSupport                  bool
+	ReplyUserIsBot                    bool
+	ReplyUserBotInfoVersion           int32
+	ReplyUserPremiumUntil             int64
+	ReplyUserEmojiStatusDocumentID    int64
+	ReplyUserEmojiStatusUntil         int64
+	ReplyUserEmojiStatusCollectibleID *int64
+	ReplyUserEmojiStatusCollectible   []byte
 }
 
 func (q *Queries) ListUserUpdateEventsAfter(ctx context.Context, arg ListUserUpdateEventsAfterParams) ([]ListUserUpdateEventsAfterRow, error) {
@@ -1154,6 +1194,8 @@ func (q *Queries) ListUserUpdateEventsAfter(ctx context.Context, arg ListUserUpd
 			&i.PeerPremiumUntil,
 			&i.PeerEmojiStatusDocumentID,
 			&i.PeerEmojiStatusUntil,
+			&i.PeerEmojiStatusCollectibleID,
+			&i.PeerEmojiStatusCollectible,
 			&i.FromUserUserID,
 			&i.FromUserAccessHash,
 			&i.FromUserPhone,
@@ -1168,6 +1210,8 @@ func (q *Queries) ListUserUpdateEventsAfter(ctx context.Context, arg ListUserUpd
 			&i.FromUserPremiumUntil,
 			&i.FromUserEmojiStatusDocumentID,
 			&i.FromUserEmojiStatusUntil,
+			&i.FromUserEmojiStatusCollectibleID,
+			&i.FromUserEmojiStatusCollectible,
 			&i.FwdUserID,
 			&i.FwdUserAccessHash,
 			&i.FwdUserPhone,
@@ -1182,6 +1226,8 @@ func (q *Queries) ListUserUpdateEventsAfter(ctx context.Context, arg ListUserUpd
 			&i.FwdUserPremiumUntil,
 			&i.FwdUserEmojiStatusDocumentID,
 			&i.FwdUserEmojiStatusUntil,
+			&i.FwdUserEmojiStatusCollectibleID,
+			&i.FwdUserEmojiStatusCollectible,
 			&i.ReplyUserID,
 			&i.ReplyUserAccessHash,
 			&i.ReplyUserPhone,
@@ -1196,6 +1242,8 @@ func (q *Queries) ListUserUpdateEventsAfter(ctx context.Context, arg ListUserUpd
 			&i.ReplyUserPremiumUntil,
 			&i.ReplyUserEmojiStatusDocumentID,
 			&i.ReplyUserEmojiStatusUntil,
+			&i.ReplyUserEmojiStatusCollectibleID,
+			&i.ReplyUserEmojiStatusCollectible,
 		); err != nil {
 			return nil, err
 		}

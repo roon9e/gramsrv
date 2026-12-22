@@ -137,6 +137,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
   COALESCE(from_u.phone, '')::text AS from_user_phone,
@@ -151,6 +153,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(fwd_u.id, 0)::bigint AS fwd_user_id,
   COALESCE(fwd_u.access_hash, 0)::bigint AS fwd_user_access_hash,
   COALESCE(fwd_u.phone, '')::text AS fwd_user_phone,
@@ -165,6 +169,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM fwd_u.premium_expires_at), 0)::bigint AS fwd_user_premium_until,
   COALESCE(fwd_u.emoji_status_document_id, 0)::bigint AS fwd_user_emoji_status_document_id,
   COALESCE(fwd_u.emoji_status_until, 0)::bigint AS fwd_user_emoji_status_until,
+  fwd_u.emoji_status_collectible_id AS fwd_user_emoji_status_collectible_id,
+  COALESCE(fwd_u.emoji_status_collectible, '{}'::jsonb) AS fwd_user_emoji_status_collectible,
   COALESCE(reply_u.id, 0)::bigint AS reply_user_id,
   COALESCE(reply_u.access_hash, 0)::bigint AS reply_user_access_hash,
   COALESCE(reply_u.phone, '')::text AS reply_user_phone,
@@ -178,7 +184,9 @@ SELECT
   COALESCE(reply_u.bot_info_version, 0)::int AS reply_user_bot_info_version,
   COALESCE(EXTRACT(EPOCH FROM reply_u.premium_expires_at), 0)::bigint AS reply_user_premium_until,
   COALESCE(reply_u.emoji_status_document_id, 0)::bigint AS reply_user_emoji_status_document_id,
-  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until
+  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until,
+  reply_u.emoji_status_collectible_id AS reply_user_emoji_status_collectible_id,
+  COALESCE(reply_u.emoji_status_collectible, '{}'::jsonb) AS reply_user_emoji_status_collectible
 FROM user_update_events e
 LEFT JOIN message_boxes m ON m.owner_user_id = e.user_id AND m.box_id = e.message_box_id
 LEFT JOIN users peer_u ON m.peer_type = 'user' AND peer_u.id = m.peer_id
@@ -419,6 +427,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM peer_u.premium_expires_at), 0)::bigint AS peer_premium_until,
   COALESCE(peer_u.emoji_status_document_id, 0)::bigint AS peer_emoji_status_document_id,
   COALESCE(peer_u.emoji_status_until, 0)::bigint AS peer_emoji_status_until,
+  peer_u.emoji_status_collectible_id AS peer_emoji_status_collectible_id,
+  COALESCE(peer_u.emoji_status_collectible, '{}'::jsonb) AS peer_emoji_status_collectible,
   COALESCE(from_u.id, 0)::bigint AS from_user_user_id,
   COALESCE(from_u.access_hash, 0)::bigint AS from_user_access_hash,
   COALESCE(from_u.phone, '')::text AS from_user_phone,
@@ -433,6 +443,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM from_u.premium_expires_at), 0)::bigint AS from_user_premium_until,
   COALESCE(from_u.emoji_status_document_id, 0)::bigint AS from_user_emoji_status_document_id,
   COALESCE(from_u.emoji_status_until, 0)::bigint AS from_user_emoji_status_until,
+  from_u.emoji_status_collectible_id AS from_user_emoji_status_collectible_id,
+  COALESCE(from_u.emoji_status_collectible, '{}'::jsonb) AS from_user_emoji_status_collectible,
   COALESCE(fwd_u.id, 0)::bigint AS fwd_user_id,
   COALESCE(fwd_u.access_hash, 0)::bigint AS fwd_user_access_hash,
   COALESCE(fwd_u.phone, '')::text AS fwd_user_phone,
@@ -447,6 +459,8 @@ SELECT
   COALESCE(EXTRACT(EPOCH FROM fwd_u.premium_expires_at), 0)::bigint AS fwd_user_premium_until,
   COALESCE(fwd_u.emoji_status_document_id, 0)::bigint AS fwd_user_emoji_status_document_id,
   COALESCE(fwd_u.emoji_status_until, 0)::bigint AS fwd_user_emoji_status_until,
+  fwd_u.emoji_status_collectible_id AS fwd_user_emoji_status_collectible_id,
+  COALESCE(fwd_u.emoji_status_collectible, '{}'::jsonb) AS fwd_user_emoji_status_collectible,
   COALESCE(reply_u.id, 0)::bigint AS reply_user_id,
   COALESCE(reply_u.access_hash, 0)::bigint AS reply_user_access_hash,
   COALESCE(reply_u.phone, '')::text AS reply_user_phone,
@@ -460,7 +474,9 @@ SELECT
   COALESCE(reply_u.bot_info_version, 0)::int AS reply_user_bot_info_version,
   COALESCE(EXTRACT(EPOCH FROM reply_u.premium_expires_at), 0)::bigint AS reply_user_premium_until,
   COALESCE(reply_u.emoji_status_document_id, 0)::bigint AS reply_user_emoji_status_document_id,
-  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until
+  COALESCE(reply_u.emoji_status_until, 0)::bigint AS reply_user_emoji_status_until,
+  reply_u.emoji_status_collectible_id AS reply_user_emoji_status_collectible_id,
+  COALESCE(reply_u.emoji_status_collectible, '{}'::jsonb) AS reply_user_emoji_status_collectible
 FROM unnest(@user_ids::bigint[]) WITH ORDINALITY AS u(user_id, ord)
 JOIN unnest(@pts_list::int[]) WITH ORDINALITY AS p(pts, ord) USING (ord)
 JOIN user_update_events e ON e.user_id = u.user_id AND e.pts = p.pts

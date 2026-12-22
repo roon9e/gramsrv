@@ -612,7 +612,9 @@ func listUsersByIDs(ctx context.Context, db sqlcgen.DBTX, ids []int64) ([]domain
 SELECT id, access_hash, phone, first_name, last_name, username, country_code, verified, support, is_bot, bot_info_version,
        COALESCE(EXTRACT(EPOCH FROM premium_expires_at), 0)::bigint AS premium_until,
        emoji_status_document_id,
-       emoji_status_until
+       emoji_status_until,
+       emoji_status_collectible_id,
+       emoji_status_collectible
 FROM users
 WHERE id = ANY($1::bigint[])
 ORDER BY id ASC`, ids)
@@ -624,11 +626,14 @@ ORDER BY id ASC`, ids)
 	for rows.Next() {
 		var u domain.User
 		var premiumUntil, emojiStatusUntil int64
-		if err := rows.Scan(&u.ID, &u.AccessHash, &u.Phone, &u.FirstName, &u.LastName, &u.Username, &u.CountryCode, &u.Verified, &u.Support, &u.Bot, &u.BotInfoVersion, &premiumUntil, &u.EmojiStatusDocumentID, &emojiStatusUntil); err != nil {
+		var collectibleID *int64
+		var collectibleJSON []byte
+		if err := rows.Scan(&u.ID, &u.AccessHash, &u.Phone, &u.FirstName, &u.LastName, &u.Username, &u.CountryCode, &u.Verified, &u.Support, &u.Bot, &u.BotInfoVersion, &premiumUntil, &u.EmojiStatusDocumentID, &emojiStatusUntil, &collectibleID, &collectibleJSON); err != nil {
 			return nil, err
 		}
 		u.PremiumUntil = int(premiumUntil)
 		u.EmojiStatusUntil = int(emojiStatusUntil)
+		u.EmojiStatusCollectible = mustDecodeEmojiStatusCollectible(collectibleID, collectibleJSON)
 		out = append(out, u)
 	}
 	if err := rows.Err(); err != nil {
